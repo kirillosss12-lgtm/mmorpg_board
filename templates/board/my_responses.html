@@ -1,0 +1,49 @@
+{% extends 'board/base.html' %}
+
+{% block content %}
+<h2 class="mb-3">Приватная страница: отклики на мои объявления</h2>
+
+<form method="get" class="card card-body mb-4 shadow-sm">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Фильтр по объявлению:</label>
+            {{ filter.form.post }}
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Фильтровать</button>
+            <a href="{% url 'my_responses' %}" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+    </div>
+</form>
+
+{% for resp in filter.qs %}
+<div class="card mb-3 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span>Объявление: <a href="{% url 'post_detail' resp.post.pk %}"><strong>{{ resp.post.title }}</strong></a></span>
+            {% if resp.is_accepted %}
+                <span class="badge bg-success">Принят</span>
+            {% else %}
+                <span class="badge bg-warning text-dark">Ожидает решения</span>
+            {% endif %}
+        </div>
+        <p class="mb-2">{{ resp.text }}</p>
+        <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">От: <strong>{{ resp.author.username }}</strong> ({{ resp.created_at|date:"d.m.Y H:i" }})</small>
+            <div>
+                {% if not resp.is_accepted %}
+                    <a href="{% url 'response_accept' resp.pk %}" class="btn btn-success btn-sm">✓ Принять</a>
+                {% endif %}
+                <a href="{% url 'response_delete' resp.pk %}" class="btn btn-danger btn-sm">✕ Удалить</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">Откликов пока нет.</div>
+{% endfor %}
+
+<script>
+    document.querySelectorAll('select').forEach(el => el.classList.add('form-select'));
+</script>
+{% endblock %}

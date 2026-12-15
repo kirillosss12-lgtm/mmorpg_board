@@ -1,0 +1,45 @@
+{% extends 'board/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h3>{{ title }}</h3>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label><strong>Заголовок</strong></label>
+            {{ form.title }}
+        </div>
+        <div class="form-group">
+            <label><strong>Категория</strong></label>
+            {{ form.category }}
+        </div>
+        <div class="form-group">
+            <label><strong>Текст объявления (поддерживает HTML, картинки и видео)</strong></label>
+            <div class="editor-toolbar">
+                <button type="button" onclick="insertTag('<b>Жирный текст</b>')"><b>B</b></button>
+                <button type="button" onclick="insertTag('<i>Курсив</i>')"><i>I</i></button>
+                <button type="button" onclick="insertImage()">🖼 Вставить картинку (URL)</button>
+                <button type="button" onclick="insertVideo()">🎬 Вставить видео (embed URL)</button>
+            </div>
+            {{ form.content }}
+        </div>
+        <button type="submit" class="btn btn-success">Сохранить</button>
+        <a href="{% url 'post_list' %}" class="btn btn-outline-dark">Отмена</a>
+    </form>
+</div>
+
+<script>
+    const textarea = document.getElementById('id_content');
+    function insertTag(html) {
+        textarea.value += '\n' + html;
+    }
+    function insertImage() {
+        const url = prompt('Вставьте прямую ссылку на картинку (URL):');
+        if (url) insertTag(`<img src="${url}" alt="Изображение">`);
+    }
+    function insertVideo() {
+        const url = prompt('Вставьте embed-ссылку на видео:');
+        if (url) insertTag(`<iframe width="560" height="315" src="${url}" frameborder="0" allowfullscreen></iframe>`);
+    }
+</script>
+{% endblock %}

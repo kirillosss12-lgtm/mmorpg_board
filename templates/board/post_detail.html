@@ -1,0 +1,42 @@
+{% extends 'board/base.html' %}
+
+{% block content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-primary fs-6">{{ post.get_category_display }}</span>
+            <div>
+                {% if user == post.author %}
+                    <a href="{% url 'post_edit' post.pk %}" class="btn btn-warning btn-sm">Редактировать</a>
+                {% endif %}
+                <a href="{% url 'post_list' %}" class="btn btn-outline-secondary btn-sm">← Назад</a>
+            </div>
+        </div>
+        <h2>{{ post.title }}</h2>
+        <p class="text-muted">Автор: <strong>{{ post.author.username }}</strong> | {{ post.created_at|date:"d.m.Y H:i" }}</p>
+        <hr>
+        <div class="post-content">
+            {{ post.content|safe }}
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4>Оставить отклик</h4>
+        {% if user.is_authenticated %}
+            {% if user != post.author %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">{{ form.text }}</div>
+                    <button type="submit" class="btn btn-primary">Отправить отклик</button>
+                </form>
+            {% else %}
+                <p class="text-muted">Вы автор этого объявления. Посмотреть отклики можно в разделе «Отклики на мои объявления».</p>
+            {% endif %}
+        {% else %}
+            <p>Чтобы оставить отклик, <a href="{% url 'login' %}">войдите</a> или <a href="{% url 'register' %}">зарегистрируйтесь</a>.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

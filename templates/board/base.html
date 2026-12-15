@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MMORPG Доска объявлений{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; color: #222; line-height: 1.5; }
+        .container { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+        .navbar { background: #1e293b; color: #fff; padding: 14px 0; margin-bottom: 24px; }
+        .navbar .container { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+        .navbar a { color: #fff; text-decoration: none; }
+        .brand { font-size: 1.25rem; font-weight: bold; }
+        .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .btn { display: inline-block; padding: 8px 14px; border-radius: 5px; border: none; font-size: 0.9rem; cursor: pointer; text-decoration: none; color: #fff; background: #2563eb; }
+        .btn-success { background: #16a34a; }
+        .btn-danger { background: #dc2626; }
+        .btn-warning { background: #d97706; }
+        .btn-outline { background: transparent; border: 1px solid #94a3b8; color: #fff; }
+        .btn-outline-dark { background: transparent; border: 1px solid #cbd5e1; color: #334155; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; background: #dbeafe; color: #1e40af; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.85rem; color: #64748b; }
+        h2, h3, h4 { margin-bottom: 12px; color: #0f172a; }
+        p { margin-bottom: 12px; }
+        input[type="text"], input[type="email"], input[type="password"], select, textarea {
+            width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.95rem; margin-top: 4px;
+        }
+        .form-group { margin-bottom: 14px; }
+        .editor-toolbar { display: flex; gap: 6px; margin-bottom: 6px; }
+        .editor-toolbar button { padding: 5px 10px; background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
+        .post-content img, .post-content iframe { max-width: 100%; border-radius: 6px; margin: 10px 0; }
+        .alert { padding: 14px; background: #e0f2fe; color: #075985; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a class="brand" href="{% url 'post_list' %}">⚔️ MMORPG Board</a>
+            <div class="nav-links">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'post_create' %}" class="btn btn-success">+ Создать объявление</a>
+                    <a href="{% url 'my_responses' %}" class="btn btn-outline">Отклики на мои объявления</a>
+                    <span style="font-size:0.85rem; color:#cbd5e1;">{{ user.username }}</span>
+                    <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline">Войти</a>
+                    <a href="{% url 'register' %}" class="btn">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
